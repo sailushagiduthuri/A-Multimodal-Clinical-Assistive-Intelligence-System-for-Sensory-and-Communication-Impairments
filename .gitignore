@@ -1,0 +1,22 @@
+# Environment secrets (keep .env.example committed, never commit .env)
+.env
+.env.*
+!.env.example
+
+# Python virtual environment, weights & cache
+.venv/
+__pycache__/
+*.pyc
+*.pt
+*.task
+
+# Node & Expo
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# OS files
+.DS_Store
+Thumbs.db

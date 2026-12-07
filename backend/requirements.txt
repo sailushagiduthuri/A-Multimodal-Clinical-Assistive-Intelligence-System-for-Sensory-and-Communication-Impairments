@@ -1,0 +1,23 @@
+# Stage 2 Core FastAPI Backend Dependencies
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.32.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.6.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0
+httpx>=0.27.0,<1.0.0
+
+# Vision AI dependencies (Stage 4)
+google-genai>=1.0.0
+pillow>=10.0.0
+ultralytics>=8.0.0
+
+# Hearing Assist dependencies (Stage 5)
+imageio-ffmpeg>=0.5.0
+numpy>=1.26.0
+
+# Sign Bridge dependencies (Stage 6)
+mediapipe>=0.10.0
+
+# Upcoming AI & Database dependencies (installed incrementally in later stages):
+# mediapipe
+# supabase
