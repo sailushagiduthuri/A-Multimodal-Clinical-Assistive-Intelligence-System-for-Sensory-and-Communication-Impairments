@@ -14,8 +14,8 @@ import { Palette, Spacing } from '@/constants/theme';
  */
 export function SplashOverlay() {
   const [visible, setVisible] = useState(true);
-  const opacity = useRef(new Animated.Value(1)).current;
-  const scale = useRef(new Animated.Value(0.94)).current;
+  const [opacity] = useState(() => new Animated.Value(1));
+  const [scale] = useState(() => new Animated.Value(0.94));
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -55,6 +55,7 @@ export function SplashOverlay() {
   return (
     <Animated.View
       onLayout={handleLayout}
+      pointerEvents="none"
       style={[styles.overlay, { opacity }]}
       accessibilityViewIsModal
       accessibilityLabel="AccessOne AI is loading">

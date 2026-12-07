@@ -72,7 +72,7 @@ const AccessibilityContext = createContext<AccessibilityContextValue | null>(nul
 export function AccessibilityProvider({ children }: { children: React.ReactNode }) {
   const supabaseConfigured = isSupabaseConfigured();
 
-  const [authLoading, setAuthLoading] = useState<boolean>(supabaseConfigured);
+  const [authLoading, setAuthLoading] = useState<boolean>(() => Boolean(getSupabaseClient()));
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [fontPreset, setFontPresetState] = useState<FontScalePreset>('standard');
   const [highContrast, setHighContrastState] = useState(false);
@@ -132,7 +132,6 @@ export function AccessibilityProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     const supabase = getSupabaseClient();
     if (!supabase) {
-      setAuthLoading(false);
       return;
     }
 

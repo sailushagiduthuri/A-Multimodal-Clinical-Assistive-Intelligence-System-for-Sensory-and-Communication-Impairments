@@ -12,7 +12,7 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react-native';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Linking,
@@ -91,27 +91,36 @@ export function SafetyScreen() {
   const [sosHistory, setSosHistory] = useState<SOSEventRecord[]>([]);
   const [errorText, setErrorText] = useState<string | null>(null);
 
-  const loadSafetyData = useCallback(async () => {
-    if (!isAuthenticated || !userProfile.id) return;
-    try {
-      const [cList, historyList] = await Promise.all([
+  useEffect(() => {
+    let active = true;
+
+    Location.getForegroundPermissionsAsync()
+      .then((res) => {
+        if (active) setLocationPerm(res.granted ? 'granted' : 'denied');
+      })
+      .catch(() => {
+        if (active) setLocationPerm('denied');
+      });
+
+    if (isAuthenticated && userProfile.id) {
+      Promise.all([
         fetchEmergencyContacts(userProfile.id),
         fetchSosHistory(userProfile.id),
-      ]);
-      setContacts(cList);
-      setSosHistory(historyList);
-    } catch {
-      // Keep UI interactive if initial load fails
+      ])
+        .then(([cList, historyList]) => {
+          if (!active) return;
+          setContacts(cList);
+          setSosHistory(historyList);
+        })
+        .catch(() => {
+          // Keep UI interactive if initial load fails
+        });
     }
+
+    return () => {
+      active = false;
+    };
   }, [isAuthenticated, userProfile.id]);
-
-  useEffect(() => {
-    Location.getForegroundPermissionsAsync()
-      .then((res) => setLocationPerm(res.granted ? 'granted' : 'denied'))
-      .catch(() => setLocationPerm('denied'));
-
-    void loadSafetyData();
-  }, [loadSafetyData]);
 
   const requestLocationAccess = async (): Promise<boolean> => {
     try {

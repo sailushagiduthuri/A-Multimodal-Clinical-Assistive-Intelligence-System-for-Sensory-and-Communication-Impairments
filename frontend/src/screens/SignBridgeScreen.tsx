@@ -149,8 +149,8 @@ export function SignBridgeScreen() {
     };
   }, [recorder]);
 
-  useEffect(() => {
-    if (tab === 'library' && libraryItems.length === 0 && !libraryLoading) {
+  const loadLibraryIfNeeded = () => {
+    if (libraryItems.length === 0 && !libraryLoading) {
       setLibraryLoading(true);
       setErrorText(null);
       fetchIslLibrary(backendUrl)
@@ -160,7 +160,7 @@ export function SignBridgeScreen() {
         )
         .finally(() => setLibraryLoading(false));
     }
-  }, [backendUrl, libraryItems.length, libraryLoading, tab]);
+  };
 
   const logActivity = (actionType: string, summary: string) => {
     if (isAuthenticated && userProfile.id) {
@@ -330,6 +330,9 @@ export function SignBridgeScreen() {
                   onPress={() => {
                     setTab(t.id);
                     setErrorText(null);
+                    if (t.id === 'library') {
+                      loadLibraryIfNeeded();
+                    }
                   }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}

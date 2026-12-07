@@ -81,13 +81,6 @@ export function HearingScreen() {
     refreshHistory,
   } = useAccessibility();
 
-  const recorder = useAudioRecorder(SPEECH_RECORDING_OPTIONS, (status) => {
-    if (status.hasError && status.error) {
-      setErrorText(`Recorder error: ${status.error}`);
-    }
-  });
-  const recorderState = useAudioRecorderState(recorder, 200);
-
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [language, setLanguage] = useState('en-US');
   const [captionSize, setCaptionSize] = useState<CaptionSizePreset>('lg');
@@ -107,6 +100,14 @@ export function HearingScreen() {
 
   const liveModeRef = useRef(false);
   const chunkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const startChunkCycleRef = useRef<() => Promise<void>>(async () => {});
+
+  const recorder = useAudioRecorder(SPEECH_RECORDING_OPTIONS, (status) => {
+    if (status.hasError && status.error) {
+      setErrorText(`Recorder error: ${status.error}`);
+    }
+  });
+  const recorderState = useAudioRecorderState(recorder, 200);
 
   useEffect(() => {
     AudioModule.getRecordingPermissionsAsync()
@@ -250,10 +251,14 @@ export function HearingScreen() {
       }
 
       if (liveModeRef.current) {
-        void startChunkCycle();
+        void startChunkCycleRef.current();
       }
     }, CHUNK_DURATION_MS);
   }, [processRecordedUri, recorder]);
+
+  useEffect(() => {
+    startChunkCycleRef.current = startChunkCycle;
+  }, [startChunkCycle]);
 
   const handleToggleLiveMode = async () => {
     if (isLiveMode) {
